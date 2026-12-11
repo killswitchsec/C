@@ -2,9 +2,15 @@ const https = require("https");
 const http = require("http");
 const readline = require("readline");
 const dgram = require("dgram");
-const puppeteerExtra = require("puppeteer-extra");
-const StealthPlugin = require("puppeteer-extra-plugin-stealth");
-puppeteerExtra.use(StealthPlugin());
+
+let puppeteerExtra = null;
+try {
+  puppeteerExtra = require("puppeteer-extra");
+  const StealthPlugin = require("puppeteer-extra-plugin-stealth");
+  puppeteerExtra.use(StealthPlugin());
+} catch (e) {
+  // puppeteer not installed, CF bypass unavailable
+}
 
 const rl = readline.createInterface({
   input: process.stdin,
@@ -316,6 +322,10 @@ function randomUA() {
 
 // Obtine cookies CF prin Puppeteer stealth si le returneaza ca string
 async function getCFCookies(target) {
+  if (!puppeteerExtra) {
+    console.log("  [CF] puppeteer-extra nu e instalat. Ruleaza: npm install puppeteer-extra puppeteer-extra-plugin-stealth puppeteer");
+    return "";
+  }
   console.log("  [CF] Pornesc browser pentru bypass Cloudflare...");
   let browser;
   try {
